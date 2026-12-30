@@ -1,0 +1,1 @@
+{"description":"Arabic RTL meta-search over legal/open torrent sources (Internet Archive, LinuxTracker, FOSS Torrents) on Cloudflare Pages.","name":"open-torrent-search","private":true,"scripts":{"check":"node --check functions/api/search.js && node --test","test":"node --test"},"type":"module","version":"1.0.0"}

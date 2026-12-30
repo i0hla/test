@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>تورنت مفتوح — بحث في المصادر القانونية</title>
+  <meta name="description" content="بحث موحّد في مصادر تورنت قانونية ومفتوحة: Internet Archive وLinuxTracker وFOSS Torrents.">
+  <meta name="color-scheme" content="dark">
+  <style>
+    :root{
+      --bg:#0b0e13; --panel:#12161f; --panel2:#171c28; --border:#242c3d;
+      --text:#f4f6fb; --muted:#9aa7bd; --accent:#4da3ff; --accent2:#2f7fe0;
+      --ok:#39d98a; --warn:#ffb84d; --danger:#ff6b6b; --radius:14px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--bg);color:var(--text);
+      font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6}
+    a{color:var(--accent)}
+    .wrap{max-width:1120px;margin:0 auto;padding:20px 16px 48px}
+    header{padding:28px 0 8px;text-align:center}
+    .logo{font-size:2rem;font-weight:800;margin:0}
+    .logo span{color:var(--accent)}
+    .tagline{color:var(--muted);margin:6px 0 0}
+    .panel{background:var(--panel);border:1px solid var(--border);
+      border-radius:var(--radius);padding:16px;margin-top:18px}
+    .search-row{display:flex;gap:10px}
+    .search-row input[type="search"]{flex:1;min-width:0;background:var(--panel2);
+      border:1px solid var(--border);border-radius:10px;color:var(--text);
+      padding:12px 14px;font-size:1rem}
+    .search-row input:focus{outline:2px solid var(--accent2);outline-offset:1px}
+    button,.btn{background:var(--accent2);color:#fff;border:0;border-radius:10px;
+      padding:11px 18px;font-size:.95rem;cursor:pointer;text-decoration:none;
+      display:inline-flex;align-items:center;gap:6px;justify-content:center}
+    button:hover,.btn:hover{background:var(--accent)}
+    button:disabled{opacity:.55;cursor:wait}
+    .btn-ghost{background:var(--panel2);border:1px solid var(--border);color:var(--text)}
+    .btn-ghost:hover{background:#1e2536}
+    .tabs{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+    .tab{background:var(--panel2);border:1px solid var(--border);color:var(--muted)}
+    .tab[aria-pressed="true"]{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+    .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+      gap:12px;margin-top:14px}
+    .field label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:5px}
+    .field select,.field input{width:100%;background:var(--panel2);color:var(--text);
+      border:1px solid var(--border);border-radius:9px;padding:9px 10px;font-size:.95rem}
+    .sources{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;align-items:center}
+    .sources legend,.sources .legend{font-size:.85rem;color:var(--muted)}
+    .sources label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+    fieldset{border:0;margin:0;padding:0}
+    .status{margin-top:16px;color:var(--muted);font-size:.95rem}
+    .banner{margin-top:14px;border:1px solid var(--warn);color:var(--warn);
+      background:rgba(255,184,77,.08);border-radius:10px;padding:10px 14px}
+    .banner.error{border-color:var(--danger);color:var(--danger);
+      background:rgba(255,107,107,.08)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+      gap:14px;margin-top:16px}
+    .card{background:var(--panel);border:1px solid var(--border);
+      border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:10px}
+    .card h3{margin:0;font-size:1.02rem;word-break:break-word}
+    .badges{display:flex;gap:6px;flex-wrap:wrap}
+    .badge{font-size:.75rem;background:var(--panel2);border:1px solid var(--border);
+      color:var(--muted);border-radius:999px;padding:2px 10px}
+    .badge.source{color:var(--accent);border-color:var(--accent2)}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+    .stat{background:var(--panel2);border-radius:9px;padding:7px 4px}
+    .stat b{display:block;font-size:.98rem}
+    .stat span{font-size:.72rem;color:var(--muted)}
+    .stat .seed{color:var(--ok)}
+    .meta{color:var(--muted);font-size:.85rem;display:flex;gap:12px;flex-wrap:wrap}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+    .actions .btn,.actions button{flex:1;padding:9px 10px;font-size:.88rem;white-space:nowrap}
+    details{font-size:.88rem;color:var(--muted)}
+    details summary{cursor:pointer;color:var(--accent)}
+    details .hash{direction:ltr;text-align:left;word-break:break-all;font-family:monospace;font-size:.78rem}
+    .empty{text-align:center;color:var(--muted);padding:44px 16px}
+    .skeleton{height:170px;border-radius:var(--radius);border:1px solid var(--border);
+      background:linear-gradient(100deg,var(--panel) 40%,var(--panel2) 50%,var(--panel) 60%);
+      background-size:200% 100%;animation:shimmer 1.2s infinite}
+    @keyframes shimmer{to{background-position:-200% 0}}
+    footer{margin-top:36px;color:var(--muted);font-size:.9rem}
+    footer .panel h2{font-size:1.05rem;color:var(--text);margin-top:0}
+    .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    @media (max-width:560px){
+      .search-row{flex-direction:column}
+      .grid{grid-template-columns:1fr}
+      .logo{font-size:1.6rem}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1 class="logo">تورنت <span>مفتوح</span></h1>
+      <p class="tagline">بحث موحّد في مصادر قانونية ومفتوحة فقط: Internet Archive · LinuxTracker · FOSS Torrents</p>
+    </header>
+
+    <main>
+      <section class="panel" aria-label="البحث والفلاتر">
+        <form id="search-form" class="search-row">
+          <label class="sr-only" for="q">كلمة البحث</label>
+          <input id="q" type="search" maxlength="100" autocomplete="off"
+                 placeholder="ابحث عن توزيعة لينكس، كتاب، فيلم من الملكية العامة…">
+          <button id="search-btn" type="submit">بحث</button>
+        </form>
+
+        <div class="tabs" role="group" aria-label="أوضاع التصفح">
+          <button type="button" class="tab" id="tab-newest" aria-pressed="true">الأحدث</button>
+          <button type="button" class="tab" id="tab-downloads" aria-pressed="false">الأكثر تحميلًا</button>
+        </div>
+
+        <div class="filters">
+          <div class="field">
+            <label for="category">التصنيف</label>
+            <select id="category">
+              <option value="all">الكل</option>
+              <option value="software">برمجيات وتوزيعات</option>
+              <option value="movies">أفلام وفيديو</option>
+              <option value="audio">صوتيات</option>
+              <option value="books">كتب ونصوص</option>
+              <option value="data">بيانات</option>
+              <option value="other">أخرى</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sort">الترتيب</label>
+            <select id="sort">
+              <option value="relevance">الأكثر صلة</option>
+              <option value="newest">الأحدث</option>
+              <option value="seeders">الأكثر Seeders</option>
+              <option value="downloads">الأكثر تحميلًا</option>
+              <option value="size">الأكبر حجمًا</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="min-seeders">أقل عدد Seeders</label>
+            <input id="min-seeders" type="number" min="0" max="100000" placeholder="0">
+          </div>
+          <div class="field">
+            <label for="min-size">أقل حجم (MB)</label>
+            <input id="min-size" type="number" min="0" placeholder="بدون حد">
+          </div>
+          <div class="field">
+            <label for="max-size">أكبر حجم (MB)</label>
+            <input id="max-size" type="number" min="0" placeholder="بدون حد">
+          </div>
+        </div>
+
+        <fieldset class="sources">
+          <legend class="legend">المصادر:</legend>
+          <label><input type="checkbox" class="source-check" value="archive" checked> Internet Archive</label>
+          <label><input type="checkbox" class="source-check" value="linuxtracker" checked> LinuxTracker</label>
+          <label><input type="checkbox" class="source-check" value="foss" checked> FOSS Torrents</label>
+          <button type="button" class="btn-ghost" id="apply-filters">تطبيق الفلاتر</button>
+          <button type="button" class="btn-ghost" id="clear-filters">مسح</button>
+        </fieldset>
+      </section>
+
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+      <div id="banner"></div>
+      <section id="results" class="grid" aria-label="نتائج البحث"></section>
+      <div id="empty"></div>
+    </main>
+
+    <footer>
+      <section class="panel" id="copyright">
+        <h2>بلاغات حقوق النشر</h2>
+        <p>
+          هذا الموقع محرّك بحث تجميعي للمصادر القانونية والمفتوحة فقط، ولا يستضيف أي ملفات.
+          النتائج وروابطها تأتي من المصادر نفسها (Internet Archive وLinuxTracker وFOSS Torrents).
+          إذا وجدت نتيجة تعتقد أنها تنتهك حقوقك، أبلغ المصدر الأصلي عبر رابط «المصدر» في بطاقة النتيجة
+          ليتم التعامل مع المحتوى من منبعه، وسيختفي تلقائيًا من هنا عند حذفه هناك.
+        </p>
+        <p>الأرقام غير المتوفرة من المصدر تظهر كـ «—» ولا يتم تقديرها أو اختراعها.</p>
+      </section>
+    </footer>
+  </div>
+
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const SOURCE_LABELS = { archive: "Internet Archive", linuxtracker: "LinuxTracker", foss: "FOSS Torrents" };
+    const CATEGORY_LABELS = { software: "برمجيات", movies: "فيديو", audio: "صوتيات", books: "كتب", data: "بيانات", other: "أخرى" };
+    let mode = "newest"; // newest | downloads | search
+    let requestSeq = 0;
+
+    // --- XSS-safe rendering: every source-provided string is escaped, and
+    // --- links are re-validated client-side before they become hrefs.
+    function esc(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+    }
+    function safeHttps(url) {
+      try { const u = new URL(url); return u.protocol === "https:" ? u.toString() : null; }
+      catch { return null; }
+    }
+    function safeMagnet(url) {
+      if (typeof url !== "string" || !url.startsWith("magnet:?")) return null;
+      try {
+        const xt = new URL(url).searchParams.get("xt") || "";
+        return /^urn:btih:[a-fA-F0-9]{40}$/.test(xt) ? url : null;
+      } catch { return null; }
+    }
+    function fmtNumber(n) {
+      return n == null ? "—" : new Intl.NumberFormat("ar-SA").format(n);
+    }
+    function fmtSize(bytes) {
+      if (bytes == null) return "—";
+      const units = ["B", "KB", "MB", "GB", "TB"];
+      let value = bytes, i = 0;
+      while (value >= 1000 && i < units.length - 1) { value /= 1000; i++; }
+      return `${value >= 100 ? Math.round(value) : value.toFixed(1)} ${units[i]}`;
+    }
+    function fmtDate(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      return Number.isNaN(d.getTime()) ? "—"
+        : new Intl.DateTimeFormat("ar-SA", { dateStyle: "medium" }).format(d);
+    }
+
+    function currentParams() {
+      const q = $("q").value.trim().slice(0, 100);
+      const sources = [...document.querySelectorAll(".source-check:checked")].map((c) => c.value);
+      const params = new URLSearchParams({
+        q,
+        mode: q ? "search" : mode,
+        category: $("category").value,
+        sort: $("sort").value,
+        sources: sources.join(","),
+        limit: "30",
+      });
+      const minSeeders = $("min-seeders").value.trim();
+      const minSize = $("min-size").value.trim();
+      const maxSize = $("max-size").value.trim();
+      if (minSeeders) params.set("minSeeders", minSeeders);
+      if (minSize) params.set("minSizeMB", minSize);
+      if (maxSize) params.set("maxSizeMB", maxSize);
+      return { params, sources, q };
+    }
+
+    function setTabs() {
+      $("tab-newest").setAttribute("aria-pressed", String(mode === "newest"));
+      $("tab-downloads").setAttribute("aria-pressed", String(mode === "downloads"));
+    }
+
+    function renderLoading() {
+      $("status").textContent = "جارٍ البحث في المصادر…";
+      $("banner").innerHTML = "";
+      $("empty").innerHTML = "";
+      $("results").innerHTML = Array.from({ length: 6 }, () => '<div class="skeleton" aria-hidden="true"></div>').join("");
+    }
+
+    function renderCard(r) {
+      const magnet = safeMagnet(r.magnet);
+      const torrentUrl = safeHttps(r.torrentUrl);
+      const sourceUrl = safeHttps(r.sourceUrl);
+      const sources = (r.sources && r.sources.length ? r.sources : [r.source])
+        .map((s) => `<span class="badge source">${esc(SOURCE_LABELS[s] || s)}</span>`).join("");
+      const details = [];
+      if (r.description) details.push(`<p>${esc(r.description)}</p>`);
+      if (r.infoHash) details.push(`<p>Info Hash:</p><p class="hash">${esc(r.infoHash)}</p>`);
+      if (r.fileCount != null) details.push(`<p>عدد الملفات: ${fmtNumber(r.fileCount)}</p>`);
+      return `
+      <article class="card">
+        <h3>${esc(r.title)}</h3>
+        <div class="badges">${sources}<span class="badge">${esc(CATEGORY_LABELS[r.category] || "أخرى")}</span></div>
+        <div class="stats">
+          <div class="stat"><b class="seed">${fmtNumber(r.seeders)}</b><span>Seeders</span></div>
+          <div class="stat"><b>${fmtNumber(r.leechers)}</b><span>Leechers</span></div>
+          <div class="stat"><b>${fmtNumber(r.downloads)}</b><span>تحميلات</span></div>
+        </div>
+        <div class="meta">
+          <span>الحجم: ${fmtSize(r.sizeBytes)}</span>
+          <span>التاريخ: ${fmtDate(r.publishedAt)}</span>
+        </div>
+        ${details.length ? `<details><summary>تفاصيل إضافية</summary>${details.join("")}</details>` : ""}
+        <div class="actions">
+          ${magnet ? `<button type="button" data-copy-magnet="${esc(magnet)}">نسخ Magnet</button>` : ""}
+          ${torrentUrl ? `<a class="btn btn-ghost" href="${esc(torrentUrl)}" target="_blank" rel="noopener noreferrer">ملف Torrent</a>` : ""}
+          ${sourceUrl ? `<a class="btn btn-ghost" href="${esc(sourceUrl)}" target="_blank" rel="noopener noreferrer">المصدر</a>` : ""}
+        </div>
+      </article>`;
+    }
+
+    async function load() {
+      const { params, sources, q } = currentParams();
+      if (!sources.length) {
+        $("status").textContent = "";
+        $("results").innerHTML = "";
+        $("banner").innerHTML = '<div class="banner error">اختر مصدرًا واحدًا على الأقل.</div>';
+        return;
+      }
+      const seq = ++requestSeq;
+      $("search-btn").disabled = true;
+      renderLoading();
+      try {
+        const response = await fetch(`/api/search?${params.toString()}`, {
+          headers: { Accept: "application/json" },
+        });
+        const data = await response.json().catch(() => null);
+        if (seq !== requestSeq) return; // a newer request superseded this one
+        if (!response.ok || !data || data.ok !== true) {
+          throw new Error((data && data.error) || "تعذر إتمام البحث");
+        }
+        const failed = (data.meta?.sources || []).filter((s) => s.status === "error");
+        $("banner").innerHTML = failed.length
+          ? `<div class="banner">تعذر جلب النتائج من: ${failed.map((s) => esc(s.label)).join("، ")}. المعروض الآن من بقية المصادر.</div>`
+          : "";
+        const modeLabel = q ? `نتائج «${q}»` : mode === "downloads" ? "الأكثر تحميلًا" : "الأحدث";
+        $("status").textContent = `${modeLabel} — ${fmtNumber(data.total)} نتيجة`;
+        $("results").innerHTML = data.results.map(renderCard).join("");
+        $("empty").innerHTML = data.results.length
+          ? ""
+          : '<div class="panel empty">لا توجد نتائج مطابقة. جرّب كلمة أخرى أو خفّف الفلاتر.</div>';
+      } catch (error) {
+        if (seq !== requestSeq) return;
+        $("status").textContent = "";
+        $("results").innerHTML = "";
+        $("empty").innerHTML = "";
+        $("banner").innerHTML =
+          `<div class="banner error">${esc(error.message || "حدث خطأ")} ` +
+          `<button type="button" class="btn-ghost" id="retry">إعادة المحاولة</button></div>`;
+        const retry = $("retry");
+        if (retry) retry.addEventListener("click", load);
+      } finally {
+        if (seq === requestSeq) $("search-btn").disabled = false;
+      }
+    }
+
+    $("search-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      if ($("q").value.trim()) { mode = "search"; $("sort").value = "relevance"; }
+      setTabs();
+      load();
+    });
+    $("tab-newest").addEventListener("click", () => {
+      mode = "newest"; $("q").value = ""; $("sort").value = "newest"; setTabs(); load();
+    });
+    $("tab-downloads").addEventListener("click", () => {
+      mode = "downloads"; $("q").value = ""; $("sort").value = "downloads"; setTabs(); load();
+    });
+    $("apply-filters").addEventListener("click", load);
+    $("category").addEventListener("change", load);
+    $("sort").addEventListener("change", load);
+    document.querySelectorAll(".source-check").forEach((c) => c.addEventListener("change", load));
+    $("clear-filters").addEventListener("click", () => {
+      $("q").value = ""; $("category").value = "all"; $("sort").value = "newest";
+      $("min-seeders").value = ""; $("min-size").value = ""; $("max-size").value = "";
+      document.querySelectorAll(".source-check").forEach((c) => { c.checked = true; });
+      mode = "newest"; setTabs(); load();
+    });
+    $("results").addEventListener("click", async (event) => {
+      const button = event.target.closest("[data-copy-magnet]");
+      if (!button) return;
+      const magnet = button.getAttribute("data-copy-magnet");
+      try {
+        await navigator.clipboard.writeText(magnet);
+        button.textContent = "تم النسخ ✓";
+      } catch {
+        const area = document.createElement("textarea");
+        area.value = magnet;
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand("copy");
+        area.remove();
+        button.textContent = "تم النسخ ✓";
+      }
+      setTimeout(() => { button.textContent = "نسخ Magnet"; }, 1800);
+    });
+
+    $("sort").value = "newest";
+    setTabs();
+    load(); // initial view: newest across sources
+  </script>
+</body>
+</html>
